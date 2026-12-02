@@ -124,3 +124,17 @@ def test_line_limit_boundary_200_passes():
 
 def test_line_limit_boundary_201_fails():
     assert not check_line_limit("\n".join(["x = 1"] * 201))
+# --- Positive Tests (Create the Product Image) ---
+def test_edgeops_image_recipe_inherits_core_image():
+    bb = (REPO_ROOT / "recipes-core/images/edgeops-image.bb").read_text(encoding="utf-8")
+
+    assert "inherit core-image" in bb
+    assert 'IMAGE_INSTALL:append = " packagegroup-edgeops"' in bb
+
+
+def test_packagegroup_recipe_includes_required_packages():
+    bb = (REPO_ROOT / "recipes-core/packagegroups/packagegroup-edgeops.bb").read_text(encoding="utf-8")
+
+    assert "inherit packagegroup" in bb
+    assert "edgeops-agent" in bb
+    assert "tzdata" in bb
