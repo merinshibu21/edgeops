@@ -71,7 +71,7 @@ def test_edgeops_conf_has_thresholds_and_services():
 
 
 def test_agent_recipe_enables_systemd_and_installs_conf():
-    bb = (REPO_ROOT / "recipes-apps/edgeops-agent/edgeops-agent_1.0.bb").read_text(encoding="utf-8")
+    bb = (REPO_ROOT / "recipes-apps/edgeops-agent/edgeops-agent_1.1.bb").read_text(encoding="utf-8")
 
     assert "inherit systemd" in bb
     assert 'SYSTEMD_SERVICE:${PN} = "edgeops-agent.service data.mount"' in bb
@@ -138,3 +138,24 @@ def test_packagegroup_recipe_includes_required_packages():
     assert "inherit packagegroup" in bb
     assert "edgeops-agent" in bb
     assert "tzdata" in bb
+
+
+# --- Positive Tests (Assignment 6: IPK Packaging and Upgrade) ---
+def test_agent_recipe_supports_versioned_application_build():
+    bb = (REPO_ROOT / "recipes-apps/edgeops-agent/edgeops-agent_1.1.bb").read_text(encoding="utf-8")
+
+    assert "APP_VERSION" in bb
+    assert "${PV}" in bb
+    assert "file://edgeops.conf" in bb
+
+
+def test_image_enables_package_management():
+    bb = (REPO_ROOT / "recipes-core/images/edgeops-image.bb").read_text(encoding="utf-8")
+
+    assert 'IMAGE_FEATURES += "package-management"' in bb
+
+
+def test_service_monitoring_configuration():
+    conf = (REPO_ROOT / "recipes-apps/edgeops-agent/files/edgeops.conf").read_text(encoding="utf-8")
+
+    assert "services = busybox-klogd" in conf

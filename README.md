@@ -28,7 +28,7 @@ meta-edgeops/
 │       └── edgeops.conf
 ├── recipes-apps/
 │   └── edgeops-agent/
-│       ├── edgeops-agent_1.0.bb
+│       ├── edgeops-agent_1.1.bb
 │       └── files/
 │           ├── data.mount
 │           ├── edgeops-agent.service
@@ -139,3 +139,14 @@ The completed work has been validated through image builds and QEMU runtime chec
 - Persistent storage mounted at `/data`.
 
 Automated validation tests and CI configuration are maintained under `tests/` and `.github/workflows/`.
+
+### Application Package Management and Upgrade
+
+- Configured the Yocto build to generate IPK packages using `package_ipk`.
+- Set `PACKAGE_CLASSES = "package_ipk"` in the build configuration at `conf/local.conf`.
+- Enabled `package-management` in the custom image.
+- Built versioned EdgeOps Agent packages.
+- Upgraded the installed application from version 1.0 to 1.1 using `opkg`, without reflashing the complete Linux image.
+- Verified the upgraded application version through the REST API and dashboard.
+- Preserved the existing SQLite database on the separate persistent `/data` filesystem.
+- Verified monitored service failure detection, alarm generation, and recovery after restarting the service.
