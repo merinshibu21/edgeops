@@ -5,3 +5,4 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 inherit core-image
 
 IMAGE_INSTALL:append = " packagegroup-edgeops"
+IMAGE_FEATURES += "package-management"

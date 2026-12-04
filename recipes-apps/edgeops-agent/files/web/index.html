@@ -4,19 +4,19 @@
 <meta charset="UTF-8">
 <title>EdgeOps Diagnostics Dashboard</title>
 <style>
-  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+  body { font-family: system-ui, sans-serif; background: #183B43; color: #e2e8f0; margin: 0; padding: 20px; }
   header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; }
-  .badge { background: #2563eb; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+  .badge { background: #0F8B8D; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
-  .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; }
-  h2 { margin-top: 0; font-size: 1.05rem; color: #93c5fd; }
+  .card { background: #24535A; border: 1px solid #334155; border-radius: 8px; padding: 16px; }
+  h2 { margin-top: 0; font-size: 1.05rem; color: #80D8D0; }
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #334155; }
-  button { background: #334155; color: #f8fafc; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-right: 4px; }
-  button:hover { background: #475569; }
+  button { background: #326B70; color: #E2F0EF; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-right: 4px; }
+  button:hover { background: #0F8B8D; }
   .active { color: #4ade80; font-weight: 600; }
   .failed { color: #f87171; font-weight: 600; }
-  pre { background: #020617; padding: 12px; border-radius: 6px; max-height: 220px; overflow-y: auto; font-size: 0.8rem; }
+  pre { background: #102D33; padding: 12px; border-radius: 6px; max-height: 220px; overflow-y: auto; font-size: 0.8rem; }
 </style>
 </head>
 <body>
@@ -42,7 +42,7 @@
     </table>
     <dialog id="history-dialog" style="width: min(1000px, 90vw); max-height: 80vh; overflow: auto; border: 1px solid #555; border-radius: 12px; padding: 20px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2>Alarm History</h2>
+        <h2 style="color: #24535A;">Alarm History</h2>
         <button type="button" onclick="document.getElementById('history-dialog').close()">Close</button>
       </div>
       <table>
@@ -68,7 +68,7 @@ async function refresh() {
     const activeAlarms = al.alarms || [];
     document.getElementById('alarms').innerHTML = activeAlarms.length
       ? activeAlarms.map(a => `<tr><td class="failed">${a.severity}</td><td>${a.source}</td><td>${a.message}</td></tr>`).join('')
-      : '<tr><td colspan="3" style="color: #16a34a; text-align: center; padding: 16px; font-weight: 600;">✓ All systems normal — No active alarms detected.</td></tr>';
+      : '<tr><td colspan="3" style="color: #4ade80; text-align: center; padding: 16px; font-weight: 600;">✓ All systems normal — No active alarms detected.</td></tr>';
     document.getElementById('alarm-history-modal').innerHTML = (ah.alarms||[]).map(a => `<tr><td>${a.severity}</td><td>${a.source}</td><td>${a.message}</td><td>${a.status}</td><td>${new Date(a.ts*1000).toLocaleString()}</td><td>${a.recovered_ts ? new Date(a.recovered_ts*1000).toLocaleString() : '-'}</td></tr>`).join('');
     document.getElementById('logs').textContent = (lg.entries||[]).join('\n');
   } catch (e) { console.error(e); }
