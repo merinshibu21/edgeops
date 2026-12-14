@@ -1,0 +1,26 @@
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# C++ coverage generated files
+*.gcda
+*.gcno
+*.gcov
+
+# C++ test executables
+tests/cpp/test_collectors
+tests/cpp/test_storage
+tests/cpp/test_http_server
+tests/cpp/test_systemd_mgr
+tests/cpp/test_main
+
+# C++ coverage executables and reports
+tests/cpp/coverage_*
+tests/cpp/*_coverage
+
+# Test reports
+reports/
+*.bak
