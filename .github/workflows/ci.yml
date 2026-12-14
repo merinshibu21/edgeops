@@ -1,3 +1,4 @@
+
 name: EdgeOps PR & Release Validation
 
 on:
@@ -9,10 +10,63 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Install C++ dependencies
+      - name: Install C++ build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++ libsqlite3-dev
+
+      # Compile C++ tests
+      - name: Compile C++ tests
+        run: |
+          SRC="recipes-apps/edgeops-agent/files/src"
+          TEST="tests/cpp"
+          mkdir -p /tmp/edgeops-tests
+
+          g++ -std=c++17 -pthread -I"$SRC" \
+            "$TEST/test_collectors.cpp" "$SRC/collectors.cpp" \
+            -o /tmp/edgeops-tests/test_collectors
+
+          g++ -std=c++17 -pthread -I"$SRC" \
+            "$TEST/test_storage.cpp" \
+            "$SRC/storage.cpp" "$SRC/storage_alarms.cpp" \
+            -lsqlite3 -o /tmp/edgeops-tests/test_storage
+
+          g++ -std=c++17 -pthread -I"$SRC" \
+            "$TEST/test_http_server.cpp" \
+            "$SRC/http_server.cpp" "$SRC/storage.cpp" "$SRC/storage_alarms.cpp" \
+            -lsqlite3 -o /tmp/edgeops-tests/test_http_server
+
+          g++ -std=c++17 -pthread -I"$SRC" \
+            "$TEST/test_systemd_mgr.cpp" "$SRC/systemd_mgr.cpp" \
+            -o /tmp/edgeops-tests/test_systemd_mgr
+
+          g++ -std=c++17 -pthread -I"$SRC" \
+            "$TEST/test_main.cpp" \
+            "$SRC/collectors.cpp" "$SRC/http_server.cpp" \
+            "$SRC/storage.cpp" "$SRC/storage_alarms.cpp" "$SRC/systemd_mgr.cpp" \
+            -lsqlite3 -o /tmp/edgeops-tests/test_main
+
+      # Execute C++ tests
+      - name: Run C++ tests
+        run: |
+          for test in \
+            test_collectors \
+            test_storage \
+            test_http_server \
+            test_systemd_mgr \
+            test_main
+          do
+            echo "===== Running $test ====="
+            /tmp/edgeops-tests/$test
+          done
+
+      # Python validation
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -24,12 +78,13 @@ jobs:
       - name: Run static analysis (ruff)
         run: ruff check tests/
 
-      - name: Run automated test suite with coverage
+      - name: Run Python automated tests
         run: |
           mkdir -p reports
-          pytest -v --cov=tests --cov-report=term-missing --junitxml=reports/junit.xml
+          pytest -v --junitxml=reports/junit.xml
 
-      - name: Upload test & coverage reports
+      # Upload reports
+      - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
